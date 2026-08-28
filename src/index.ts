@@ -6,6 +6,7 @@ const opener = require('opener')
 const path = require('path')
 const fs = joplin.require('fs-extra')
 const requestTimeDelay = 2000
+const placeholderContent = '正在更新中，请稍等片刻'
 
 let ebookFolderID = ''
 
@@ -70,6 +71,15 @@ const downloadBook = () => {
                 ebook.houzi.chapter(bookID * 1, chapterID * 1)
                     .then(async dt => {
                         if (dt['info'] === "success" && dt['status'] === 1) {
+                            let content = dt['data']['content'] || ''
+                            if (content.indexOf(placeholderContent) !== -1) {
+                                list.unshift(cpt)
+                                await setDownloadList(downloadList)
+                                setTimeout(() => {
+                                    downloadBook()
+                                }, requestTimeDelay * 3)
+                                return
+                            }
                             dt['data']['catalog'] = catalog
                             if (list.length) {
                                 await setDownloadList(downloadList)
